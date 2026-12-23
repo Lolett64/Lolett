@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Bell } from 'lucide-react';
 import type { Product, Size } from '@/types';
 import { formatPrice } from '@/lib/utils';
 import { useCartStore } from '@/features/cart';
 import { STOCK } from '@/lib/constants';
-import { MICROCOPY, getRandomMicrocopy } from '@/lib/microcopy';
+import { MICROCOPY, getMicrocopy } from '@/lib/microcopy';
 import { Button } from '@/components/ui/button';
 import { ProductGallery } from './ProductGallery';
 import { ColorSelector } from './ColorSelector';
@@ -80,10 +80,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
   const [notifySubmitted, setNotifySubmitted] = useState(false);
 
   const isAccessory = product.categorySlug === 'accessoires';
-  const randomMicrocopy = useMemo(
-    () => getRandomMicrocopy(isAccessory ? 'accessories' : 'general'),
-    [isAccessory]
-  );
+  const microcopy = getMicrocopy(isAccessory ? 'accessories' : 'general', product.id);
 
   const handleAddToCart = () => {
     if (!selectedSize || !selectedColor || isOutOfStock) return;
@@ -166,7 +163,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
             <span className="font-medium" style={{ color: '#1B0B94' }}>{MICROCOPY.productValidated}</span>
           </p>
           <p className="mt-1 text-xs italic" style={{ color: '#8a7d6b' }}>
-            {randomMicrocopy}
+            {microcopy}
           </p>
         </div>
 

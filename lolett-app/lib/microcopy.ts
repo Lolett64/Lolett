@@ -18,10 +18,15 @@ const MICROCOPY_POOLS: Record<'general' | 'accessories' | 'confirmation', string
   ],
 };
 
-export function getRandomMicrocopy(pool: 'general' | 'accessories' | 'confirmation'): string {
+/**
+ * Une phrase choisie d'après `key` (l'identifiant du produit), jamais au hasard : la fiche est rendue deux fois,
+ * sur le serveur puis dans le navigateur, et React signale une erreur (#418) si les deux textes diffèrent.
+ */
+export function getMicrocopy(pool: 'general' | 'accessories' | 'confirmation', key: string): string {
   const phrases = MICROCOPY_POOLS[pool];
-  const index = Math.floor(Math.random() * phrases.length);
-  return phrases[index];
+  let hash = 0;
+  for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return phrases[hash % phrases.length];
 }
 
 export const MICROCOPY: Record<string, string> = {
