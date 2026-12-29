@@ -2,7 +2,11 @@ import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams, origin: origineInterne } = new URL(request.url);
+  // Dans le conteneur, l'origine de la requête est l'adresse d'écoute (https://0.0.0.0:3000) :
+  // la cliente finirait sur une page morte après sa connexion. L'adresse publique fait foi.
+  const site = process.env.NEXT_PUBLIC_BASE_URL;
+  const origin = site ? new URL(site).origin : origineInterne;
   const code = searchParams.get('code');
   const rawNext = searchParams.get('next') ?? '/compte';
   // Sécurité: n'accepte que les chemins internes. Rejette '//evil.com' qui
